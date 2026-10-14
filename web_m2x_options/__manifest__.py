@@ -6,7 +6,7 @@
 
 {
     "name": "web_m2x_options",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "category": "Web",
     "author": "initOS GmbH,"
     "ACSONE SA/NV, "
@@ -18,6 +18,7 @@
     "license": "AGPL-3",
     "depends": ["web"],
     "assets": {
+        "web.assets_unit_tests": ["web_m2x_options/static/tests/**/*.test.js"],
         "web.assets_backend": [
             (
                 "before",
@@ -30,7 +31,7 @@
                 "web_m2x_options/static/src/views/fields/standard_field_props.esm.js",
             ),
             "web_m2x_options/static/src/components/base.xml",
-        ]
+        ],
     },
     "installable": True,
 }

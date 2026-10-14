@@ -9,4 +9,5 @@ export const fieldColorProps = {
 patch(standardFieldProps, {
     ...fieldColorProps,
     searchLimit: {type: Number, optional: true},
+    m2xOptions: {type: Object, optional: true},
 });
