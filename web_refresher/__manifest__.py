@@ -1,6 +1,6 @@
 {
     "name": "Web Refresher",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "author": "Compassion Switzerland, Tecnativa, Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "website": "https://github.com/OCA/web",
@@ -8,6 +8,7 @@
     "installable": True,
     "auto_install": False,
     "assets": {
+        "web.assets_unit_tests": ["web_refresher/static/tests/**/*.test.js"],
         "web.assets_backend": [
             "web_refresher/static/src/scss/refresher.scss",
             "web_refresher/static/src/xml/refresher.xml",
