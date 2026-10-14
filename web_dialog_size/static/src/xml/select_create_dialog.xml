@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
-    <t t-inherit="web.SelectCreateDialog" t-inherit-mode="extension" owl="1">
-        <xpath expr="//Dialog" position="attributes">
-            <attribute name="size">props.size</attribute>
+    <t t-inherit="web.SelectCreateDialog" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='web.Dialog.header']" position="inside">
+            <t t-set="getSize" t-value="scope.getSize" />
+            <t t-set="getOriginalSize" t-value="scope.getOriginalSize" />
+            <t t-set="setSize" t-value="scope.setSize" />
         </xpath>
     </t>
 </templates>

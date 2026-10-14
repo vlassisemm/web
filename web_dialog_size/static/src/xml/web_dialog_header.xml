@@ -1,14 +1,37 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
-
-    <t t-inherit="web.Dialog.header" t-inherit-mode="extension" owl="1">
+    <t t-inherit="web.Dialog" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('modal-dialog')]" position="attributes">
+            <attribute name="t-attf-class">modal-{{getSize()}}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-slot='header']" position="attributes">
+            <attribute name="getSize">getSize</attribute>
+            <attribute name="getOriginalSize">getOriginalSize</attribute>
+            <attribute name="setSize">setSize</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="web.Dialog.header" t-inherit-mode="extension">
         <xpath expr="//button[hasclass('btn-close')]" position="before">
             <ExpandButton
                 getsize="getSize"
                 getoriginalsize="getOriginalSize"
                 setsize="setSize"
-                t-if="!isFullscreen and getSize and setSize"
+                size="getSize()"
+                t-if="!fullscreen and getSize and setSize"
             />
+        </xpath>
+    </t>
+    <t t-inherit="web.ActionDialog" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='web.ActionDialog.header']" position="inside">
+            <t t-set="getSize" t-value="this.getSize" />
+            <t t-set="getOriginalSize" t-value="this.getOriginalSize" />
+            <t t-set="setSize" t-value="this.setSize" />
+        </xpath>
+        <xpath
+            expr="//t[@t-call='web.ActionDialog.header']/t[@t-set='fullscreen']"
+            position="attributes"
+        >
+            <attribute name="t-value">isFullscreen</attribute>
         </xpath>
     </t>
 </templates>

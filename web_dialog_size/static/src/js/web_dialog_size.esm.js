@@ -1,4 +1,4 @@
-import {Component, onWillRender} from "@odoo/owl";
+import {Component, useState} from "@odoo/owl";
 import {ActionDialog} from "@web/webclient/actions/action_dialog";
 import {Dialog} from "@web/core/dialog/dialog";
 import {SelectCreateDialog} from "@web/views/view_dialogs/select_create_dialog";
@@ -13,6 +13,12 @@ function triggerWindowResize() {
 }
 
 export class ExpandButton extends Component {
+    static props = {
+        getsize: Function,
+        getoriginalsize: {type: Function, optional: true},
+        setsize: Function,
+        size: {type: String, optional: true},
+    };
     setup() {
         this.original_size = this.props.getoriginalsize
             ? this.props.getoriginalsize()
@@ -38,118 +44,49 @@ ExpandButton.template = "web_dialog_size.ExpandButton";
 
 patch(Dialog.prototype, {
     setup() {
-        this.originalSize = this.props.size;
         super.setup();
         this.setSize = this.setSize.bind(this);
         this.getSize = this.getSize.bind(this);
         this.getOriginalSize = this.getOriginalSize.bind(this);
-
         const storedValue = browser.localStorage.getItem("odoo.web_dialog_size.value");
         const lastServerValue = browser.localStorage.getItem(
             "odoo.web_dialog_size.last_server_value"
         );
-
-        if (storedValue === "true") {
-            this._forcedSize = "dialog_full_screen";
-            this.props.size = "dialog_full_screen";
-        }
-
+        this.webDialogState = useState({
+            maximized: storedValue === "true",
+            userToggled: false,
+        });
         const orm = useService("orm");
-        orm.call("ir.config_parameter", "get_web_dialog_size_config").then((r) => {
-            const serverValue = String(Boolean(r.default_maximize));
+        orm.call("ir.config_parameter", "get_web_dialog_size_config").then((config) => {
+            const serverValue = String(Boolean(config.default_maximize));
             if (serverValue !== lastServerValue) {
                 browser.localStorage.setItem(
                     "odoo.web_dialog_size.last_server_value",
                     serverValue
                 );
-
-                if (storedValue === null || storedValue === lastServerValue) {
+                if (
+                    !this.webDialogState.userToggled &&
+                    (storedValue === null || storedValue === lastServerValue)
+                ) {
                     browser.localStorage.setItem(
                         "odoo.web_dialog_size.value",
                         serverValue
                     );
-                    if (serverValue === "true") {
-                        this.setSize("dialog_full_screen");
-                    } else if (this._forcedSize === "dialog_full_screen") {
-                        this.setSize(this.originalSize || "md");
-                    }
-                }
-            }
-        });
-
-        onWillRender(() => {
-            if (this._forcedSize && this.props.size !== this._forcedSize) {
-                this.props.size = this._forcedSize;
-            }
-        });
-    },
-
-    setSize(size) {
-        this._forcedSize = size;
-        this.props.size = size;
-        this.render();
-    },
-
-    getSize() {
-        return this.props.size;
-    },
-
-    getOriginalSize() {
-        return this.originalSize || "md";
-    },
-});
-
-patch(SelectCreateDialog.prototype, {
-    setup() {
-        this.originalSize = this.props.size;
-        super.setup();
-        this.setSize = this.setSize.bind(this);
-        this.getSize = this.getSize.bind(this);
-        this.getOriginalSize = this.getOriginalSize.bind(this);
-
-        const storedValue = browser.localStorage.getItem("odoo.web_dialog_size.value");
-        const lastServerValue = browser.localStorage.getItem(
-            "odoo.web_dialog_size.last_server_value"
-        );
-
-        if (storedValue === "true") {
-            this.props.size = "dialog_full_screen";
-        }
-
-        const orm = useService("orm");
-        orm.call("ir.config_parameter", "get_web_dialog_size_config").then((r) => {
-            const serverValue = String(Boolean(r.default_maximize));
-            if (serverValue !== lastServerValue) {
-                browser.localStorage.setItem(
-                    "odoo.web_dialog_size.last_server_value",
-                    serverValue
-                );
-                if (storedValue === null || storedValue === lastServerValue) {
-                    browser.localStorage.setItem(
-                        "odoo.web_dialog_size.value",
-                        serverValue
-                    );
-                    if (serverValue === "true") {
-                        this.setSize("dialog_full_screen");
-                    } else if (this.props.size === "dialog_full_screen") {
-                        this.setSize(this.originalSize || "md");
-                    }
+                    this.webDialogState.maximized = serverValue === "true";
+                    triggerWindowResize();
                 }
             }
         });
     },
-
     setSize(size) {
-        this.props.size = size;
-        this.render();
+        this.webDialogState.userToggled = true;
+        this.webDialogState.maximized = size === "dialog_full_screen";
     },
-
     getSize() {
-        return this.props.size;
+        return this.webDialogState.maximized ? "dialog_full_screen" : this.props.size;
     },
-
     getOriginalSize() {
-        return this.originalSize || "md";
+        return this.props.size;
     },
 });
 

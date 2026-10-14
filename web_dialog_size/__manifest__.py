@@ -15,11 +15,12 @@
     "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/web",
     "category": "web",
-    "version": "19.0.1.0.2",
+    "version": "19.0.1.0.3",
     "license": "AGPL-3",
     "depends": ["web"],
     "installable": True,
     "assets": {
+        "web.assets_unit_tests": ["web_dialog_size/static/tests/**/*.test.js"],
         "web.assets_backend": [
             "/web_dialog_size/static/src/js/web_dialog_size.esm.js",
             "/web_dialog_size/static/src/scss/web_dialog_size.scss",
