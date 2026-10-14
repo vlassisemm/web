@@ -45,11 +45,23 @@ class TestWebPwaCustomize(HttpCaseWithUserDemo):
             }
         )
         config.execute()
+        self.assertEqual(config.get_values()["pwa_icon"], icon_base64)
         # Check manifest endpoint with icons
         response = self.url_open("/web/manifest.webmanifest")
         data = response.json()
         self.assertIn("icons", data)
-        self.assertGreaterEqual(len(data["icons"]), 6)
+        self.assertEqual(len(data["icons"]), 6)
+        for icon in data["icons"]:
+            icon_response = self.url_open(icon["src"])
+            self.assertEqual(icon_response.status_code, 200)
+            self.assertEqual(icon_response.headers["Content-Type"], "image/png")
+            with Image.open(io.BytesIO(icon_response.content)) as rendered_icon:
+                size = tuple(map(int, icon["sizes"].split("x")))
+                self.assertEqual(rendered_icon.size, size)
+        self.assertEqual(data["short_name"], "New Name")
+        self.assertEqual(data["scope"], "/odoo")
+        self.assertEqual(data["start_url"], "/odoo")
+        self.assertEqual(data["display"], "standalone")
         # 2. Test SVG (valid)
         svg_content = (
             '<svg width="100" height="100">'
@@ -64,6 +76,9 @@ class TestWebPwaCustomize(HttpCaseWithUserDemo):
         data = response.json()
         self.assertEqual(len(data["icons"]), 1)
         self.assertEqual(data["icons"][0]["type"], "image/svg+xml")
+        icon_response = self.url_open(data["icons"][0]["src"])
+        self.assertEqual(icon_response.status_code, 200)
+        self.assertEqual(icon_response.content, svg_content.encode())
         # 3. Test Clearing Icons
         config.write({"pwa_icon": False})
         config.execute()
@@ -106,3 +121,16 @@ class TestWebPwaCustomize(HttpCaseWithUserDemo):
         )
         self.assertEqual(res.get("pwa_background_color"), "#714B67")
         self.assertEqual(res.get("pwa_theme_color"), "#714B67")
+
+    def test_default_manifest_and_service_worker(self):
+        icp = self.env["ir.config_parameter"].sudo()
+        for key in ["short_name", "background_color", "theme_color"]:
+            icp.set_param(f"pwa.manifest.{key}", False)
+        data = self.url_open("/web/manifest.webmanifest").json()
+        self.assertEqual(data["short_name"], "Odoo")
+        self.assertEqual(data["background_color"], "#714B67")
+        self.assertEqual(data["theme_color"], "#714B67")
+        self.assertEqual(len(data["icons"]), 2)
+        service_worker = self.url_open("/web/service-worker.js")
+        self.assertEqual(service_worker.status_code, 200)
+        self.assertEqual(service_worker.headers["Service-Worker-Allowed"], "/odoo")
